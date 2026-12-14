@@ -1,0 +1,9 @@
+---
+title: "Statistics II"
+subtitle: "Interdisciplinary Research in Health Dynamics"
+toc: false
+---
+
+This website accompanies the Statistics II course. It contains the R labs, datasets and worked answers.
+
+Select a week in the menu to open the lab. Start with **Week 1** for help setting up RStudio and organising your files. Worked solutions are available under **Lab answers**.

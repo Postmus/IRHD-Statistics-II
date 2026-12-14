@@ -1,0 +1,40 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - week-1.qmd
+    - week-1-answers.qmd
+  resources:
+    - data/*.csv
+
+website:
+  title: "Statistics II"
+  navbar:
+    background: "#173F48"
+    foreground: "#FFFFFF"
+    left:
+      - text: "Week 1"
+        href: week-1.qmd
+      - text: "Lab answers"
+        href: week-1-answers.qmd
+  search: true
+
+format:
+  html:
+    theme: [cosmo, course.scss]
+    toc: true
+    toc-depth: 2
+    css: styles.css
+    code-copy: true
+    code-overflow: wrap
+    embed-resources: true
+    fig-width: 9
+    fig-height: 4.4
+    fig-dpi: 144
+    fig-format: png
+execute:
+  warning: false
+  message: false
+  error: false
+  echo: true

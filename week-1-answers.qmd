@@ -1,0 +1,17 @@
+---
+title: "Week 1 · Worked answers"
+subtitle: "Statistical inference in R"
+solutions: true
+format:
+  html:
+    code-fold: true
+    code-summary: "Show R code"
+execute:
+  eval: true
+---
+
+[Return to the worksheet](week-1.qmd)
+
+These results use the supplied data and random seed. Expand any code block to see the calculation. The answers give one way of explaining the results.
+
+{{< include _week-1.qmd >}}

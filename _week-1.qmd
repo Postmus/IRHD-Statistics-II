@@ -1,0 +1,612 @@
+A coach can measure 25 athletes this week. **How precisely can we estimate the mean jump height of all athletes in the programme?** You will analyse one sample, simulate repeated studies and then compare two training programmes for runners. Both datasets were generated for this lab.
+
+# Getting started
+
+## Create your own R script
+
+Use your Statistics I installation of R and RStudio. On a new computer, install [R](https://cran.r-project.org/) first and then [RStudio Desktop](https://posit.co/download/rstudio-desktop/).
+
+1. Create a folder called `week1` with a subfolder called `data`. Save `jumps.csv` and `running.csv` from the top of the lab page in `data`.
+2. In RStudio, choose **File > New File > R Script**. Save the empty script as `week-1.R` in `week1`, alongside the `data` folder.
+3. With the script open, choose **Session > Set Working Directory > To Source File Location**. Repeat this step when starting a new session.
+
+Copy each block into your script as you work through the lab. Run selected lines with **Ctrl+Enter** or **Cmd+Enter** on a Mac. Start by checking that R can find both files.
+
+```{r}
+file.exists(c("data/jumps.csv", "data/running.csv"))
+```
+
+You should see `TRUE` twice. If a file is missing, use `getwd()` to check the working directory and `list.files("data")` to check the filenames.
+
+## Install pak once
+
+We use [pak](https://pak.r-lib.org/) to install the R packages for each lab and the packages they depend on. If you have not used `pak` with this R installation, run this line once in the **Console**.
+
+```r
+install.packages("pak", repos = "https://cloud.r-project.org")
+```
+
+## Prepare the packages for Week 1
+
+In your script, load `pak` and use `pkg_install()` to prepare **ggplot2** for plots and **dplyr** for data summaries. You need an internet connection for this step.
+
+```{r}
+#| eval: false
+library(pak)
+pkg_install(c("ggplot2", "dplyr"))
+```
+
+If prompted, review the proposed changes and confirm. Packages stay installed on your computer. Load them in each new R session.
+
+```{r}
+library(ggplot2)
+library(dplyr)
+```
+
+Record your answers as comments beginning with `#` in your script. Save it as you go. Use two-sided tests at the 5% level throughout the lab.
+
+\newpage
+
+# 1. Estimating mean jump height
+
+## One sample of athletes
+
+The coach selects 25 athletes at random. Each performs a vertical jump using the same protocol. Assume the observations are independent and jump heights in this population are approximately normally distributed.
+
+Read the data and inspect the first six rows. Each row represents one athlete.
+
+```{r}
+jumps <- read.csv("data/jumps.csv")
+head(jumps)
+```
+
+Use a histogram to see how the heights vary. Each bar counts athletes in a 3 cm interval.
+
+```{r}
+ggplot(jumps, aes(x = height_cm)) +
+  geom_histogram(binwidth = 3, boundary = 30,
+                 fill = "#20716E", colour = "white") +
+  labs(x = "Vertical jump height (cm)", y = "Athletes") +
+  theme_minimal()
+```
+
+## Estimate the mean and its standard error
+
+Use the sample standard deviation (SD) to describe variation between athletes. Divide it by the square root of the sample size to estimate the standard error (SE) of the mean.
+
+```{r}
+height <- jumps$height_cm
+n <- length(height)
+estimate <- mean(height)
+s <- sd(height)
+se <- s / sqrt(n)
+c(n = n, mean_cm = estimate, sd_cm = s, se_cm = se)
+```
+
+::: {.callout-important icon=false title="Question 1"}
+What is your estimate of the population mean? Which measure of spread would you use to describe differences between athletes? What does the other measure tell the coach?
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** The estimated mean is **36.48 cm**. The SD of **5.48 cm** describes differences between individual athletes. The SE of **1.10 cm** estimates the standard deviation of sample means across random samples of 25 athletes.
+:::
+::::
+
+\newpage
+
+## A 95% confidence interval
+
+We estimate the population SD from the sample. For a 95% interval, we therefore use a critical value from the t-distribution with `n - 1` degrees of freedom. The middle 95% leaves 2.5% in each tail, so `qt()` gives us the positive cutoff at 0.975.
+
+```{r}
+critical <- qt(0.975, df = n - 1)
+margin <- critical * se
+c(critical = critical, margin_cm = margin)
+```
+
+Use `c(-1, 1)` to subtract the margin from the estimate and then add it. The two results are the lower and upper limits.
+
+```{r}
+estimate + c(-1, 1) * margin
+```
+
+::: {.callout-important icon=false title="Question 2"}
+Interpret the interval for the coach. Would you expect about 95% of individual athletes to have jump heights inside it? Use the histogram to explain.
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** The margin of error is **2.26 cm**. We are 95% confident that the population mean lies between **34.22 and 38.74 cm**. The histogram shows substantial individual variation outside these limits. The interval quantifies uncertainty about the mean.
+:::
+::::
+
+## Is 35 cm a plausible population mean?
+
+The coach uses 35 cm as a reference value. Test the hypothesis that the population mean equals 35 cm against the alternative that it differs from 35 cm. Predict the decision from your interval before running the test.
+
+```{r}
+jump_test <- t.test(height, mu = 35)
+jump_test
+```
+
+::: {.callout-important icon=false title="Question 3"}
+Compare the interval in the output with your calculation. What do the p-value and the location of 35 cm tell you? Can you conclude that the population mean is exactly 35 cm?
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** The intervals agree. The reference value is inside the interval and the test gives **t = 1.35** with 24 degrees of freedom and **p = 0.190**. We do not reject the hypothesis. Several population means, including 35 cm, are compatible with these data.
+:::
+::::
+
+::: {.callout-note icon=false title="What does 95% confidence mean?"}
+We cannot tell whether this particular interval contains the true mean because the population mean is unknown. In a simulation we choose its value, repeat the study and check how often the intervals contain it.
+:::
+
+\newpage
+
+# 2. What happens if we repeat the study?
+
+Suppose jump heights follow a normal distribution with a mean of **35 cm** and an SD of **6 cm**.
+
+```{r}
+true_mean <- 35
+true_sd <- 6
+```
+
+We will write a function called `simulate_studies()`. Its input, `size`, is the number of athletes per study. It draws 1,000 independent samples and returns the mean and 95% confidence interval for each sample.
+
+Run the whole block, including the final brace, to save the function in R.
+
+```{r}
+simulate_studies <- function(size) {
+  draws <- data.frame(
+    sample_id = rep(1:1000, each = size),
+    height_cm = rnorm(1000 * size, mean = true_mean, sd = true_sd)
+  )
+
+  draws |>
+    group_by(sample_id) |>
+    summarise(estimate = mean(height_cm),
+              se = sd(height_cm) / sqrt(size)) |>
+    mutate(size = size,
+           margin = qt(0.975, df = size - 1) * se,
+           lower = estimate - margin,
+           upper = estimate + margin,
+           covers = lower <= true_mean & true_mean <= upper)
+}
+```
+
+**How does the function work?** Follow what happens when `size` is 25.
+
+1. `rnorm()` generates 25,000 jump heights. `rep()` repeats each study number 25 times. `data.frame()` pairs each height with its study number in `draws`.
+2. The pipe `|>` passes `draws` to `group_by()`. Within each study, `summarise()` calculates the mean and estimates the SE from those 25 heights. This leaves 1,000 rows.
+3. `mutate()` adds the margin of error and the two limits. The last line checks both limits. The `&` requires both comparisons to hold for `covers` to be `TRUE`.
+
+Call the function for 25 athletes. Use `set.seed(42)` to reproduce the same samples.
+
+```{r}
+set.seed(42)
+studies25 <- simulate_studies(25)
+head(studies25)
+```
+
+::: {.callout-important icon=false title="Question 4"}
+Look at the first six rows. What does one row represent? Why do both the estimate and the margin of error change when the sample size stays at 25?
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** Each row summarises an independent study of **25 athletes**. The sampled athletes change, so the sample mean and sample SD change. The critical value and sample size stay fixed, but the SE depends on the sample SD. This changes the margin of error.
+:::
+::::
+
+\newpage
+
+## Plot the first 40 intervals
+
+Start with 40 studies so that you can see individual intervals. Each point gives a sample mean. The dashed line marks the population mean we chose.
+
+```{r}
+first40 <- filter(studies25, sample_id <= 40)
+
+means_plot <- ggplot(first40, aes(x = estimate, y = sample_id)) +
+  geom_vline(xintercept = true_mean, linetype = "dashed") +
+  geom_point() +
+  scale_y_reverse(breaks = c(1, 10, 20, 30, 40)) +
+  labs(x = "Mean jump height (cm)", y = "Sample") +
+  theme_minimal()
+
+means_plot
+```
+
+Now add a horizontal line from the lower to the upper limit of each interval. Mapping colour to `covers` highlights the intervals that miss the population mean.
+
+```{r}
+#| fig-height: 6
+#| fig-alt: "Forty sample means and confidence intervals for samples of 25 athletes. Sample 28 misses 35 cm."
+interval_plot <- means_plot +
+  geom_segment(aes(x = lower, xend = upper, yend = sample_id,
+                   colour = covers), linewidth = 0.8) +
+  geom_point(aes(colour = covers), size = 2) +
+  scale_colour_manual(values = c("FALSE" = "#C5540B",
+                                 "TRUE" = "#20716E")) +
+  labs(colour = "Contains 35 cm?") +
+  theme(legend.position = "bottom")
+
+interval_plot
+```
+
+Find the intervals that miss the vertical line. In `filter()`, the exclamation mark reverses the logical value, so `!covers` selects rows where `covers` is `FALSE`.
+
+```{r}
+filter(first40, !covers)
+```
+
+::: {.callout-important icon=false title="Question 5"}
+How many intervals contain 35 cm? Would you expect exactly 38 of every 40 intervals to contain it? Explain what changes and what stays fixed across the rows of the plot.
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** **39 of 40** intervals contain 35 cm. Sample 28 has an interval from 30.29 to 34.34 cm. The population mean stays fixed while the sample means and interval widths vary. We expect 38 intervals to cover the mean on average across many sets of 40 studies. Any one set can give a different count.
+:::
+::::
+
+\newpage
+
+## Compare 25 and 100 athletes
+
+Predict what will happen to the spread of the dots, the widths of the intervals and the fraction of intervals containing 35 cm when we quadruple the sample size.
+
+Call the same function with `size = 100`. The function still returns 1,000 studies. Use `bind_rows()` to stack the two tables and keep the first 40 studies of each size for the plot.
+
+```{r}
+studies100 <- simulate_studies(100)
+studies <- bind_rows(studies25, studies100)
+to_plot <- filter(studies, sample_id <= 40)
+```
+
+Copy the interval plot and replace its data with `to_plot`. The command `facet_wrap(~ size)` draws a panel for each sample size, with a common horizontal scale.
+
+```{r}
+#| fig-height: 6
+#| fig-alt: "The intervals for 100 athletes are narrower than those for 25. One interval in each panel misses the true mean."
+comparison <- interval_plot
+comparison$data <- to_plot
+comparison + facet_wrap(~ size, labeller = label_both)
+```
+
+::: {.callout-important icon=false title="Question 6"}
+Which features of the plot change when the sample size increases? Can a study with 100 athletes still give an interval that misses the true mean?
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** For 100 athletes the dots cluster more tightly around 35 cm and the intervals are typically about half as wide. **Sample 29** in the second panel still misses the mean. Increased precision does not guarantee that any particular interval covers it.
+:::
+::::
+
+## Measure coverage
+
+The proportion of intervals containing the population mean is the **observed coverage**. R treats `TRUE` as 1 and `FALSE` as 0 when taking a mean. Use all 1,000 studies at each sample size.
+
+```{r}
+studies |>
+  group_by(size) |>
+  summarise(sd_of_means = sd(estimate),
+            mean_margin = mean(margin),
+            coverage = mean(covers))
+```
+
+::: {.callout-important icon=false title="Question 7"}
+Compare the SD of the sample means with the theoretical SE of 6 divided by the square root of the sample size. Does increasing the sample size give us greater precision, higher coverage or both?
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** The empirical SDs are **1.22 and 0.60 cm**, close to the theoretical values of 1.20 and 0.60 cm. Average margins fall from **2.47 to 1.19 cm**. Coverage is **94.8% and 95.4%**. The procedure has 95% coverage at either sample size under this model. The observed difference is simulation variability.
+:::
+::::
+
+\newpage
+
+## Change the confidence level
+
+We will write a second function, `compare_level()`. It takes a confidence level and returns the average margin of error and observed coverage for the same 1,000 studies of 25 athletes.
+
+```{r}
+compare_level <- function(level) {
+  cutoff <- qt((1 + level) / 2, df = 24)
+  margin <- cutoff * studies25$se
+  distance <- abs(studies25$estimate - true_mean)
+
+  data.frame(level = level,
+             mean_margin = mean(margin),
+             coverage = mean(distance <= margin))
+}
+```
+
+For 95% confidence, `(1 + level) / 2` gives 0.975. The cutoff changes with the confidence level. The distance between each estimate and 35 cm stays fixed. An interval covers 35 cm when this distance is at most the margin of error.
+
+Predict which level gives the widest intervals. Then call the function three times and combine the results.
+
+```{r}
+bind_rows(compare_level(0.90), compare_level(0.95),
+          compare_level(0.99))
+```
+
+::: {.callout-important icon=false title="Question 8"}
+What is the cost of increasing the confidence level? Why is it helpful to use the same samples for all three calculations?
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** The average margins are **2.05, 2.47 and 3.35 cm**. Observed coverage rises from **89.4% to 94.8% to 99.3%**. Greater confidence requires wider intervals. Using the same samples keeps the estimates and SEs fixed, so the change comes entirely from the critical value.
+:::
+::::
+
+## Which studies reject the null hypothesis?
+
+Return to 95% confidence. For every sample of 25 athletes, test the hypothesis that the population mean is 35 cm. We divide the difference from 35 by the estimated SE. The function `pt()` gives the area to the left of the supplied t-value. Symmetry gives two equal tails.
+
+```{r}
+tests <- studies25 |>
+  mutate(t_value = (estimate - 35) / se,
+         p_value = 2 * pt(-abs(t_value), df = 24),
+         reject = p_value < 0.05)
+```
+
+Cross-tabulate the two decisions for each study. Which cells should be empty? Use `mean()` to find the proportion of studies that reject the null hypothesis.
+
+```{r}
+table(covers = tests$covers, reject = tests$reject)
+mean(tests$reject)
+```
+
+::: {.callout-important icon=false title="Question 9"}
+Which intervals correspond to a rejected null hypothesis? What type of error has occurred in those studies? Explain why you can identify the error in this simulation.
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** Exactly the **52 intervals that miss 35 cm** correspond to rejections. Both procedures use the same SE and t-distribution. We generated data with a true mean of 35 cm, so all 52 rejections are Type I errors. The observed error rate of **5.2%** is close to the chosen significance level of 5%.
+:::
+::::
+
+\newpage
+
+# 3. How many athletes reach a target?
+
+## A population proportion
+
+Return to the coach’s original 25 athletes. The coach wants to estimate the proportion of athletes who jump **at least 40 cm**. Each athlete now contributes a 1 or a 0. The sample proportion is the mean of these indicators.
+
+```{r}
+reached40 <- as.integer(height >= 40)
+table(reached40)
+p <- mean(reached40)
+p
+```
+
+Check the counts before choosing a method. For the approximate interval, we estimate the SE with the observed proportion. The function `qnorm()` supplies the critical value from the standard normal distribution.
+
+```{r}
+se_est <- sqrt(p * (1 - p) / n)
+ci <- p + c(-1, 1) * qnorm(0.975) * se_est
+c(proportion = p, se = se_est)
+ci
+```
+
+::: {.callout-important icon=false title="Question 10"}
+How many athletes reached the target and how many fell short? Using the rough guide from the lecture, would you use the normal approximation? Report the estimate and approximate 95% confidence interval as percentages.
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** **7** athletes reach 40 cm and **18** fall below it. Both counts exceed five. The estimated proportion is **28%**, with an approximate 95% interval from **10.4% to 45.6%**. The smaller count is only seven, so the approximation deserves some caution.
+:::
+::::
+
+## Test a proposed proportion
+
+The programme previously reported that 40% of athletes reached this target. Treat 40% as a fixed benchmark. Does the current population proportion differ from it?
+
+Under the null hypothesis, each athlete has a 40% chance of reaching the target. Calculate the expected numbers who reach it and who fall short.
+
+```{r}
+p0 <- 0.40
+n * c(p0, 1 - p0)
+```
+
+Use the proposed proportion to calculate the SE under the null hypothesis. The function `pnorm()` gives the area to the left of a value on the standard normal curve. Double the area below `-abs(z)` for a two-sided test.
+
+```{r}
+se_null <- sqrt(p0 * (1 - p0) / n)
+z <- (p - p0) / se_null
+c(se_est = se_est, se_null = se_null,
+  z = z, p_value = 2 * pnorm(-abs(z)))
+```
+
+::: {.callout-important icon=false title="Question 11"}
+Why are the two SEs different? Interpret the two-sided test in the context of the programme.
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** The interval estimates the SE using the observed **28%**. The test assumes **40%**, giving expected counts of 10 and 15. The corresponding SEs are 0.0898 and 0.0980. With **z = −1.22 and p = 0.221**, the data provide insufficient evidence of a change from the benchmark.
+:::
+::::
+
+\newpage
+
+## A more demanding target
+
+Now raise the target to **45 cm**. Count how many of the same athletes reach it.
+
+```{r}
+k <- sum(height >= 45)
+p_high <- k / n
+c(reached = k, below = n - k, proportion = p_high)
+```
+
+Compare these counts with those for 40 cm. What do you expect to happen to the lower limit of the approximate interval?
+
+```{r}
+se_high <- sqrt(p_high * (1 - p_high) / n)
+p_high + c(-1, 1) * qnorm(0.975) * se_high
+```
+
+::: {.callout-important icon=false title="Question 12"}
+What is wrong with the lower limit? Which feature of these data should have alerted you to a problem with the approximation?
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** Only **2 of 25** athletes reach 45 cm. The estimate is **8%**. The approximate interval runs from **−2.6% to 18.6%**, even though a population proportion must lie between 0 and 1. The count of two is a warning that the normal approximation can perform poorly.
+:::
+::::
+
+::: {.callout-note icon=false title="The Clopper–Pearson interval"}
+For independent athletes with the same probability of reaching the target, the number who reach it follows a binomial distribution. The Clopper–Pearson interval uses this distribution directly. Here the lower limit is the success probability at which the chance of observing two or more successes is 0.025. At the upper limit, the chance of observing at most the recorded count is 0.025. For this method the long-run coverage is at least 95% and can exceed 95% because counts change in whole steps.
+:::
+
+A reference programme reports that 20% of athletes reach 45 cm. Use `binom.test()` to calculate the exact interval and test whether the population proportion differs from 20%.
+
+```{r}
+benchmark <- 0.20
+exact <- binom.test(k, n, p = benchmark)
+exact
+```
+
+::: {.callout-important icon=false title="Question 13"}
+Compare the two intervals. Would they lead you to the same conclusion about whether 20% is a plausible value? Which interval would you report to the coach, and why?
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** The Clopper–Pearson interval is **1.0% to 26.0%**. It includes 20%, whereas the approximate interval excludes it. I would report the exact interval because only two athletes reach the target. It respects the possible range of a proportion and guarantees at least the stated coverage under the binomial model. The two-sided exact test gives **p = 0.207**.
+:::
+::::
+
+\newpage
+
+# 4. Comparing two training programmes
+
+## How much faster do runners become?
+
+A running club randomly assigns 100 recreational runners to **interval training** or **usual training** for eight weeks. Everyone runs a timed 5 km before and after the programme.
+
+Each runner contributes one score, `gain_s`, equal to baseline time minus follow-up time in seconds. A positive score means a faster run. Assume independent scores across runners.
+
+```{r}
+running <- read.csv("data/running.csv")
+running$group <- factor(running$group,
+                        levels = c("Intervals", "Usual"))
+```
+
+Calculate the mean and SD of the time gained in each training group.
+
+```{r}
+running |>
+  group_by(group) |>
+  summarise(runners = n(), mean_gain = mean(gain_s),
+            sd_gain = sd(gain_s))
+```
+
+Compare the spreads. The line marks no change and the diamonds show the means.
+
+```{r}
+#| fig-alt: "The interval training group has a higher mean gain, with substantial overlap between the two groups."
+ggplot(running, aes(x = group, y = gain_s)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_boxplot(fill = "#C4DFD8", width = 0.45) +
+  stat_summary(fun = mean, geom = "point", shape = 18,
+               size = 4, colour = "#A14B0B") +
+  labs(x = "Training programme", y = "Time gained (seconds)") +
+  theme_minimal()
+```
+
+::: {.callout-important icon=false title="Question 14"}
+Which group improved more on average, and by how many seconds? Why can we compare independent groups even though each runner was timed twice?
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** The average improvements are **35.92 seconds** with interval training and **24.52 seconds** with usual training. The difference is **11.40 seconds** in favour of interval training. We have already accounted for the pairing by taking each runner’s change. Different runners contribute to the two groups.
+:::
+::::
+
+## Estimate the difference in means
+
+Assume normal gains with equal variance. Use `var.equal = TRUE` to pool the variances. R subtracts the second group mean from the first, following the factor order.
+
+```{r}
+mean_test <- t.test(gain_s ~ group, running, var.equal = TRUE)
+mean_test
+```
+
+::: {.callout-important icon=false title="Question 15"}
+Do the group SDs look similar? Report the difference, its 95% confidence interval and the test decision. What would reversing the factor levels change?
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** The SDs are similar at **19.29 and 19.65 seconds**. The estimated additional gain is **11.40 seconds** (95% CI **3.67 to 19.13**). With **p = 0.0042**, we reject equal population means. Reversing the groups gives −11.40 seconds and an interval from −19.13 to −3.67 seconds. The two-sided p-value stays the same.
+:::
+::::
+
+\newpage
+
+## How many runners improve by at least 30 seconds?
+
+Before the trial, the club chose a gain of at least 30 seconds as a meaningful improvement for an individual runner. Estimate the difference in the proportions reaching this goal.
+
+```{r}
+responders <- running |>
+  group_by(group) |>
+  summarise(total = n(), reached = sum(gain_s >= 30),
+            proportion = reached / total)
+responders
+```
+
+The first row contains the interval training group. Subtract the second proportion from the first. For the confidence interval, each group contributes its own estimated variance.
+
+```{r}
+rates <- responders$proportion
+sizes <- responders$total
+difference <- rates[1] - rates[2]
+se_ci <- sqrt(sum(rates * (1 - rates) / sizes))
+c(difference = difference, se_ci = se_ci)
+difference + c(-1, 1) * qnorm(0.975) * se_ci
+```
+
+Under the null hypothesis, both groups have the same response probability. Divide the total number of responders by the total number of runners to estimate it.
+
+```{r}
+pooled <- sum(responders$reached) / sum(sizes)
+se_test <- sqrt(pooled * (1 - pooled) * sum(1 / sizes))
+c(pooled = pooled, se_test = se_test)
+2 * pnorm(-abs(difference / se_test))
+```
+
+Check the interval and p-value with `prop.test()`.
+
+```{r}
+prop.test(responders$reached, sizes, correct = FALSE)
+```
+
+::: {.callout-note icon=false title="Continuity correction"}
+The number of responders changes in whole steps, while the normal approximation uses a continuous curve. By default, `prop.test()` applies a continuity correction to account for this difference. The correction can make the test overly conservative, making it harder to detect a real difference. Here the expected counts under the null hypothesis are large enough to omit the correction, so we use `correct = FALSE`.
+:::
+
+::: {.callout-important icon=false title="Question 16"}
+Why does the test use a pooled response proportion? Report the estimated difference and interval in percentage points. Check your p-value against the output of `prop.test()`.
+:::
+
+:::: {.content-visible when-meta="solutions"}
+::: {.answer}
+**Answer.** The null hypothesis assumes a common response probability. Its pooled estimate is **51/100 = 0.51**. The proportions are 60% and 42%, a difference of **18 percentage points** (95% CI **−1.28 to 37.28**). The SEs are 0.0983 for estimation and 0.1000 for testing. Both calculations give **p = 0.0718**. We do not reject equal response probabilities.
+:::
+::::
