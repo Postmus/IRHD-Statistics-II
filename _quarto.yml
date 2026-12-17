@@ -1,12 +1,13 @@
 project:
   type: website
-  output-dir: _site
+  output-dir: docs
   render:
     - index.qmd
     - week-1.qmd
     - week-1-answers.qmd
   resources:
-    - data/*.csv
+    - /.nojekyll
+    - /data/*.csv
 
 website:
   title: "Statistics II"

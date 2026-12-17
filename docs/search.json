@@ -1,0 +1,247 @@
+[
+  {
+    "objectID": "week-1-answers.html",
+    "href": "week-1-answers.html",
+    "title": "Week 1 · Worked answers",
+    "section": "",
+    "text": "Return to the worksheet\nThese results use the supplied data and random seed. Expand any code block to see the calculation. The answers give one way of explaining the results.\nA coach can measure 25 athletes this week. How precisely can we estimate the mean jump height of all athletes in the programme? You will analyse one sample, simulate repeated studies and then compare two training programmes for runners. Both datasets were generated for this lab."
+  },
+  {
+    "objectID": "week-1-answers.html#create-your-own-r-script",
+    "href": "week-1-answers.html#create-your-own-r-script",
+    "title": "Week 1 · Worked answers",
+    "section": "Create your own R script",
+    "text": "Create your own R script\nUse your Statistics I installation of R and RStudio. On a new computer, install R first and then RStudio Desktop.\n\nCreate a folder called week1 with a subfolder called data. Save jumps.csv and running.csv from the top of the lab page in data.\nIn RStudio, choose File &gt; New File &gt; R Script. Save the empty script as week-1.R in week1, alongside the data folder.\nWith the script open, choose Session &gt; Set Working Directory &gt; To Source File Location. Repeat this step when starting a new session.\n\nCopy each block into your script as you work through the lab. Run selected lines with Ctrl+Enter or Cmd+Enter on a Mac. Start by checking that R can find both files.\n\n\nShow R code\nfile.exists(c(\"data/jumps.csv\", \"data/running.csv\"))\n\n\n[1] TRUE TRUE\n\n\nYou should see TRUE twice. If a file is missing, use getwd() to check the working directory and list.files(\"data\") to check the filenames."
+  },
+  {
+    "objectID": "week-1-answers.html#prepare-the-packages-for-week-1",
+    "href": "week-1-answers.html#prepare-the-packages-for-week-1",
+    "title": "Week 1 · Worked answers",
+    "section": "Prepare the packages for Week 1",
+    "text": "Prepare the packages for Week 1\nWe use pak to install packages. If you have not installed it yet, run this line once in the Console.\ninstall.packages(\"pak\", repos = \"https://cloud.r-project.org\")\nWith an internet connection, run this block in your script to prepare ggplot2 for plots and dplyr for data summaries.\n\n\nShow R code\nlibrary(pak)\npkg_install(c(\"ggplot2\", \"dplyr\"))\n\n\nIf prompted, review the proposed changes and confirm. Now load both packages.\n\n\nShow R code\nlibrary(ggplot2)\nlibrary(dplyr)\n\n\n\n\n\n\n\n\nR code explained. pkg_install() installs packages on your computer. They stay installed. Run the two library() lines again each time you start a new R session.\n\n\n\nUse two-sided tests at the 5% level throughout the lab."
+  },
+  {
+    "objectID": "week-1-answers.html#one-sample-of-athletes",
+    "href": "week-1-answers.html#one-sample-of-athletes",
+    "title": "Week 1 · Worked answers",
+    "section": "One sample of athletes",
+    "text": "One sample of athletes\nThe coach selects 25 athletes at random. Each performs a vertical jump using the same protocol. Assume the observations are independent and jump heights in this population are approximately normally distributed.\nRead the jump heights into R and inspect the data.\n\n\nShow R code\njumps &lt;- read.csv(\"data/jumps.csv\")\nhead(jumps)\n\n\n  athlete height_cm\n1       1      37.9\n2       2      41.1\n3       3      40.2\n4       4      46.2\n5       5      27.9\n6       6      32.6\n\n\nEach row represents one athlete. The column height_cm shows their jump height in centimetres.\nPlot a histogram to see how much the heights vary.\n\n\nShow R code\nggplot(jumps, aes(x = height_cm)) +\n  geom_histogram(binwidth = 3, boundary = 30,\n                 fill = \"#20716E\", colour = \"white\") +\n  labs(x = \"Vertical jump height (cm)\", y = \"Athletes\") +\n  theme_minimal()\n\n\n\n\n\n\n\n\n\nEach bar counts the athletes whose jump heights fall in a 3 cm interval."
+  },
+  {
+    "objectID": "week-1-answers.html#estimate-the-mean-and-its-standard-error",
+    "href": "week-1-answers.html#estimate-the-mean-and-its-standard-error",
+    "title": "Week 1 · Worked answers",
+    "section": "Estimate the mean and its standard error",
+    "text": "Estimate the mean and its standard error\nCalculate the sample mean and sample standard deviation (SD). Divide the SD by the square root of the sample size to estimate the standard error (SE) of the mean.\n\n\nShow R code\nheight &lt;- jumps$height_cm\nn &lt;- length(height)\nestimate &lt;- mean(height)\ns &lt;- sd(height)\nse &lt;- s / sqrt(n)\nc(n = n, mean_cm = estimate, sd_cm = s, se_cm = se)\n\n\n        n   mean_cm     sd_cm     se_cm \n25.000000 36.480000  5.480952  1.096190 \n\n\n\n\n\n\n\n\nR code explained. jumps$height_cm selects the jump heights. The last line displays the sample size, mean, SD and SE together.\n\n\n\n\n\n\n\n\n\nImportantQuestion 1\n\n\n\nThe coach wants to know how much jump heights vary between individual athletes. Would you report the standard deviation or the standard error?\n\n\n\nAnswer. I would report the standard deviation of 5.48 cm because it describes how much jump heights vary from one athlete to another. The standard error of 1.10 cm tells us how precisely we have estimated the mean jump height."
+  },
+  {
+    "objectID": "week-1-answers.html#a-95-confidence-interval",
+    "href": "week-1-answers.html#a-95-confidence-interval",
+    "title": "Week 1 · Worked answers",
+    "section": "A 95% confidence interval",
+    "text": "A 95% confidence interval\nWe estimate the population SD with the sample SD, ss. The 95% confidence interval for the population mean is\nx‾±t0.975,n−1sn.\n\\bar{x} \\pm t_{0.975,\\,n-1}\\frac{s}{\\sqrt{n}}.\n\nFirst find the critical value and the margin of error. The middle 95% leaves 2.5% in each tail.\n\n\nShow R code\ncritical &lt;- qt(0.975, df = n - 1)\nmargin &lt;- critical * se\nc(critical = critical, margin_cm = margin)\n\n\n critical margin_cm \n 2.063899  2.262426 \n\n\n\n\n\n\n\n\nR code explained. qt(0.975, df = n - 1) finds the value with 97.5% of the t-distribution to its left. Here we have 24 degrees of freedom.\n\n\n\nNow calculate the lower and upper limits of the interval.\n\n\nShow R code\nestimate + c(-1, 1) * margin\n\n\n[1] 34.21757 38.74243\n\n\n\n\n\n\n\n\nR code explained. With c(-1, 1), R subtracts the margin from the estimate for the lower limit and adds it for the upper limit.\n\n\n\n\n\n\n\n\n\nImportantQuestion 2\n\n\n\nThe coach concludes that 95% of the athletes in the programme have a jump height between 34.22 and 38.74 cm. Do you agree?\n\n\n\nAnswer. No. We are 95% confident that the mean jump height of all athletes in the programme lies between 34.22 and 38.74 cm. Individual jump heights vary much more widely. In our sample, only 7 of the 25 athletes jumped within this range."
+  },
+  {
+    "objectID": "week-1-answers.html#is-35-cm-a-plausible-population-mean",
+    "href": "week-1-answers.html#is-35-cm-a-plausible-population-mean",
+    "title": "Week 1 · Worked answers",
+    "section": "Is 35 cm a plausible population mean?",
+    "text": "Is 35 cm a plausible population mean?\nThe coach uses 35 cm as a benchmark. Test H0:μ=35H_0:\\mu=35 against H1:μ≠35H_1:\\mu\\ne35.\n\n\n\n\n\n\nImportantQuestion 3\n\n\n\nBefore running the test, use your 95% confidence interval to predict whether you will reject H0H_0 at the 5% level.\nRun the code below. Does the p-value confirm your prediction?\n\n\n\n\nShow R code\njump_test &lt;- t.test(height, mu = 35)\njump_test\n\n\n\n    One Sample t-test\n\ndata:  height\nt = 1.3501, df = 24, p-value = 0.1896\nalternative hypothesis: true mean is not equal to 35\n95 percent confidence interval:\n 34.21757 38.74243\nsample estimates:\nmean of x \n    36.48 \n\n\n\nAnswer. The interval from 34.22 to 38.74 cm includes 35 cm, so I expect the test to give a p-value above 0.05. It does. With p = 0.190, we do not reject H0H_0.\n\n\n\n\n\n\n\nNoteWhat does 95% confidence mean?\n\n\n\nWe cannot tell whether this particular interval contains the true mean because the population mean is unknown. In a simulation we choose its value, repeat the study and check how often the intervals contain it."
+  },
+  {
+    "objectID": "week-1-answers.html#compare-25-and-100-athletes",
+    "href": "week-1-answers.html#compare-25-and-100-athletes",
+    "title": "Week 1 · Worked answers",
+    "section": "Compare 25 and 100 athletes",
+    "text": "Compare 25 and 100 athletes\nSimulate 1,000 studies of 100 athletes. Select the first 40 studies of each size for comparison.\n\n\nShow R code\nstudies100 &lt;- simulate_studies(100)\nstudies &lt;- bind_rows(studies25, studies100)\nfirst40 &lt;- filter(studies, sample_id &lt;= 40)\n\n\n\n\n\n\n\n\nR code explained. bind_rows() combines the two sets of studies. The study numbers start at 1 in each set, so filter(studies, sample_id &lt;= 40) keeps 40 studies of each size.\n\n\n\nPlot the 95% confidence intervals for both sample sizes on the same horizontal scale.\n\n\nShow R code\nggplot(first40, aes(x = estimate, y = sample_id, colour = covers)) +\n  geom_vline(xintercept = true_mean, linetype = \"dashed\") +\n  geom_segment(aes(x = lower, xend = upper, yend = sample_id),\n               linewidth = 0.8) +\n  geom_point(size = 2) +\n  facet_wrap(~ size, labeller = label_both) +\n  scale_y_reverse(breaks = c(1, 10, 20, 30, 40)) +\n  scale_colour_manual(values = c(\"FALSE\" = \"#C5540B\",\n                                 \"TRUE\" = \"#20716E\")) +\n  labs(x = \"Mean jump height (cm)\", y = \"Sample\",\n       colour = \"Contains 35 cm?\") +\n  theme_minimal() +\n  theme(legend.position = \"bottom\")\n\n\n\n\n\n\n\n\n\nEach dot represents a sample mean and each horizontal line its 95% confidence interval. The dashed line marks the population mean of 35 cm.\n\n\n\n\n\n\nR code explained. facet_wrap(~ size) creates a separate panel for each sample size.\n\n\n\nFind the studies in either panel whose intervals miss 35 cm.\n\n\nShow R code\nfilter(first40, !covers)\n\n\n# A tibble: 2 × 8\n  sample_id estimate    se  size margin lower upper covers\n      &lt;int&gt;    &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;lgl&gt; \n1        28     32.3 0.982    25   2.03  30.3  34.3 FALSE \n2        29     36.4 0.656   100   1.30  35.1  37.7 FALSE \n\n\n\n\n\n\n\n\nR code explained. The ! operator means not. Here, filter(first40, !covers) keeps only the studies where covers is FALSE.\n\n\n\n\n\n\n\n\n\nImportantQuestion 5\n\n\n\nLook at the panel for 25 athletes. How many of the 40 intervals contain 35 cm? Would you expect exactly 38 in every set of 40?\n\n\n\nAnswer. 39 of 40 contain 35 cm. Sample 28 misses it with an interval from 30.29 to 34.34 cm. We expect 38 on average, but the count varies from one set of samples to the next.\n\n\n\n\n\n\n\nImportantQuestion 6\n\n\n\nHow do the spread of the dots and the widths of the intervals change when the sample size increases from 25 to 100?\n\n\n\nAnswer. With 100 athletes the dots cluster more tightly around 35 cm and the intervals are typically about half as wide."
+  },
+  {
+    "objectID": "week-1-answers.html#measure-coverage",
+    "href": "week-1-answers.html#measure-coverage",
+    "title": "Week 1 · Worked answers",
+    "section": "Measure coverage",
+    "text": "Measure coverage\nThe proportion of intervals containing the population mean is the observed coverage. Calculate this proportion and the average margin of error using all 1,000 studies at each sample size.\n\n\nShow R code\nstudies |&gt;\n  group_by(size) |&gt;\n  summarise(mean_margin = mean(margin),\n            coverage = mean(covers))\n\n\n# A tibble: 2 × 3\n   size mean_margin coverage\n  &lt;dbl&gt;       &lt;dbl&gt;    &lt;dbl&gt;\n1    25        2.47    0.948\n2   100        1.19    0.954\n\n\n\n\n\n\n\n\nR code explained. When calculating a mean, R counts TRUE as 1 and FALSE as 0. So mean(covers) gives the proportion of intervals that contain 35 cm.\n\n\n\n\n\n\n\n\n\nImportantQuestion 7\n\n\n\nDoes increasing the sample size give us greater precision, higher coverage or both?\n\n\n\nAnswer. We gain precision. The average margin of error falls from 2.47 to 1.19 cm. Coverage is 94.8% and 95.4%. The procedure has 95% coverage at either sample size under this model. The observed difference is simulation variability."
+  },
+  {
+    "objectID": "week-1-answers.html#which-studies-reject-the-null-hypothesis",
+    "href": "week-1-answers.html#which-studies-reject-the-null-hypothesis",
+    "title": "Week 1 · Worked answers",
+    "section": "Which studies reject the null hypothesis?",
+    "text": "Which studies reject the null hypothesis?\nFor each simulated sample of 25 athletes, test H0:μ=35H_0:\\mu=35 against H1:μ≠35H_1:\\mu\\ne35. Divide the difference from 35 by the estimated SE to get the t-statistic.\n\n\nShow R code\ntests &lt;- studies25 |&gt;\n  mutate(t_value = (estimate - 35) / se,\n         p_value = 2 * pt(-abs(t_value), df = 24),\n         reject = p_value &lt; 0.05)\n\n\n\n\n\n\n\n\nR code explained. pt() gives the area to the left of -abs(t_value) under the t-distribution with 24 degrees of freedom. Doubling this area includes both tails. reject is TRUE when the p-value is below 0.05.\n\n\n\nWe will make a two-by-two table comparing whether the interval contains 35 cm with whether the test rejects H0H_0.\n\n\n\n\n\n\nImportantQuestion 8\n\n\n\nBefore running the code, predict which two cells of the table will be empty. Does the table confirm your prediction?\n\n\n\n\nShow R code\ntable(covers = tests$covers, reject = tests$reject)\n\n\n       reject\ncovers  FALSE TRUE\n  FALSE     0   52\n  TRUE    948    0\n\n\nShow R code\nmean(tests$reject)\n\n\n[1] 0.052\n\n\nThe rows show whether the interval contains 35 cm (covers). The columns show whether the test rejects H0H_0 (reject). The value below the table is the proportion of studies that reject H0H_0.\n\nAnswer. The cells covers = TRUE, reject = TRUE and covers = FALSE, reject = FALSE are empty. The test rejects exactly when the interval misses 35 cm. The interval and the two-sided test use the same estimated SE and the same critical value from the t-distribution.\n\n\n\n\n\n\n\nImportantQuestion 9\n\n\n\nHow many studies reject H0H_0? What type of error is that?\n\n\n\nAnswer. 52 of 1,000 studies reject H0H_0. We set the population mean to 35 cm, so H0H_0 is true in every study. Rejecting a true null hypothesis is a Type I error. The observed error rate is 5.2%."
+  },
+  {
+    "objectID": "week-1-answers.html#estimate-the-proportion-reaching-40-cm",
+    "href": "week-1-answers.html#estimate-the-proportion-reaching-40-cm",
+    "title": "Week 1 · Worked answers",
+    "section": "Estimate the proportion reaching 40 cm",
+    "text": "Estimate the proportion reaching 40 cm\nReturn to the original 25 athletes. Estimate the proportion who jumped at least 40 cm.\n\n\nShow R code\nreached40 &lt;- as.integer(height &gt;= 40)\ntable(reached40)\n\n\nreached40\n 0  1 \n18  7 \n\n\nShow R code\np &lt;- mean(reached40)\n\n\n\n\n\n\n\n\nR code explained. as.integer() codes success as 1 and failure as 0. Their mean is the sample proportion pp.\n\n\n\nCheck both counts are at least five. The approximate 95% interval for the proportion π\\pi is\np±1.96p(1−p)n.\np \\pm 1.96\\sqrt{\\frac{p(1-p)}{n}}.\n\nSubstitute your values into the formula, then check the limits in R.\n\n\nShow R code\nse_est &lt;- sqrt(p * (1 - p) / n)\nci &lt;- p + c(-1, 1) * qnorm(0.975) * se_est\nc(proportion = p, se = se_est)\n\n\nproportion         se \n0.28000000 0.08979978 \n\n\nShow R code\nci\n\n\n[1] 0.1039957 0.4560043\n\n\n\n\n\n\n\n\nR code explained. qnorm(0.975) gives the standard normal critical value of 1.96.\n\n\n\n\n\n\n\n\n\nImportantQuestion 10\n\n\n\nWhat does this 95% interval tell the coach about the proportion reaching 40 cm?\n\n\n\nAnswer. Of the 25 athletes, 7 reach 40 cm and 18 fall short. The estimated proportion is 7/25 = 28%. Using 0.28±1.960.28(1−0.28)/250.28 \\pm 1.96\\sqrt{0.28(1-0.28)/25}, we are 95% confident that 10.4% to 45.6% of athletes in the programme would reach 40 cm."
+  },
+  {
+    "objectID": "week-1-answers.html#test-the-programmes-benchmark",
+    "href": "week-1-answers.html#test-the-programmes-benchmark",
+    "title": "Week 1 · Worked answers",
+    "section": "Test the programme’s benchmark",
+    "text": "Test the programme’s benchmark\nTest the 40% benchmark using H0:π=0.40H_0:\\pi=0.40 against H1:π≠0.40H_1:\\pi\\ne0.40.\n\n\n\n\n\n\nImportantQuestion 11\n\n\n\nBefore running the test, would you use 28% or 40% to calculate the SE under H0H_0?\n\n\n\nAnswer. Use 40%. The test asks how much the sample proportion would vary if the benchmark were true. This gives an SE of 0.0980. The interval uses the observed 28% to estimate the SE (0.0898).\n\nCheck the expected counts under H0H_0 and calculate the two-sided p-value.\n\n\nShow R code\np0 &lt;- 0.40\nn * c(p0, 1 - p0)\n\n\n[1] 10 15\n\n\nShow R code\nse_null &lt;- sqrt(p0 * (1 - p0) / n)\nz &lt;- (p - p0) / se_null\nc(se_est = se_est, se_null = se_null,\n  z = z, p_value = 2 * pnorm(-abs(z)))\n\n\n     se_est     se_null           z     p_value \n 0.08979978  0.09797959 -1.22474487  0.22067136 \n\n\n\n\n\n\n\n\nR code explained. pnorm(-abs(z)) gives one tail area. Doubling it gives the two-sided p-value.\n\n\n\n\n\n\n\n\n\nImportantQuestion 12\n\n\n\nWhat do you conclude about the 40% benchmark? Does this agree with your confidence interval?\n\n\n\nAnswer. The expected counts are 10 and 15. With z = −1.22 and p = 0.221, we have insufficient evidence that the population proportion differs from 40%. This agrees with the interval from 10.4% to 45.6%, which includes 40%."
+  },
+  {
+    "objectID": "week-1-answers.html#what-if-the-benchmark-were-46",
+    "href": "week-1-answers.html#what-if-the-benchmark-were-46",
+    "title": "Week 1 · Worked answers",
+    "section": "What if the benchmark were 46%?",
+    "text": "What if the benchmark were 46%?\nKeep the jump target at 40 cm. Adapt the test from Question 12 by changing p0 to 0.46. Run the test again and compare the result with your original 95% confidence interval from Question 10.\n\n\n\n\n\n\nImportantQuestion 13\n\n\n\nDo the interval and the test still agree about the benchmark? Compare the standard errors used by the two methods.\n\n\n\n\nShow R code\np0 &lt;- 0.46\nn * c(p0, 1 - p0)\n\n\n[1] 11.5 13.5\n\n\nShow R code\nse_null &lt;- sqrt(p0 * (1 - p0) / n)\nz &lt;- (p - p0) / se_null\nc(se_est = se_est, se_null = se_null,\n  z = z, p_value = 2 * pnorm(-abs(z)))\n\n\n     se_est     se_null           z     p_value \n 0.08979978  0.09967949 -1.80578780  0.07095149 \n\n\n\nAnswer. No. 46% lies just above the upper limit of 45.6%, yet the test gives z = −1.81 and p = 0.071. We do not reject the 46% benchmark at the 5% level.\nThe interval uses the observed 28% to estimate the SE (0.0898). The test assumes 46%, giving a larger SE (0.0997). The same difference of 18 percentage points is therefore less extreme on the scale used by the test. For mean jump height, the t-test and interval used the same SE."
+  },
+  {
+    "objectID": "week-1-answers.html#a-more-demanding-target",
+    "href": "week-1-answers.html#a-more-demanding-target",
+    "title": "Week 1 · Worked answers",
+    "section": "A more demanding target",
+    "text": "A more demanding target\nThe coach now raises the jump target to 45 cm. Adapt the code from Question 10 to count how many of the same 25 athletes reach this target, estimate the proportion and calculate its approximate 95% confidence interval.\n\n\n\n\n\n\nImportantQuestion 14\n\n\n\nWhat is wrong with the lower limit? Looking back at the counts, what makes the normal approximation unreliable here?\n\n\n\n\nShow R code\nreached45 &lt;- as.integer(height &gt;= 45)\ntable(reached45)\n\n\nreached45\n 0  1 \n23  2 \n\n\nShow R code\np_high &lt;- mean(reached45)\nse_high &lt;- sqrt(p_high * (1 - p_high) / n)\nci_high &lt;- p_high + c(-1, 1) * qnorm(0.975) * se_high\nc(proportion = p_high, se = se_high)\n\n\nproportion         se \n0.08000000 0.05425864 \n\n\nShow R code\nci_high\n\n\n[1] -0.02634498  0.18634498\n\n\n\nAnswer. Only 2 of 25 athletes reach 45 cm. The estimate is 8%. The approximate interval runs from −2.6% to 18.6%, even though a population proportion must lie between 0 and 1. These are the same counts as in the smaller MRI study in Lecture 2. With only two successes the normal approximation can perform poorly.\n\n\n\n\n\n\n\nNoteThe Clopper–Pearson interval\n\n\n\nWith independent athletes who have the same chance of reaching the target, the count follows a binomial distribution. The Clopper–Pearson interval uses that distribution directly. Its limits stay between 0 and 1, and its coverage is at least 95% under this model.\n\n\nCalculate the exact 95% confidence interval for the proportion reaching 45 cm.\n\n\nShow R code\nk &lt;- sum(height &gt;= 45)\nexact &lt;- binom.test(k, n)\nexact$conf.int\n\n\n[1] 0.00983959 0.26030584\nattr(,\"conf.level\")\n[1] 0.95\n\n\n\n\n\n\n\n\nR code explained. sum(height &gt;= 45) counts the athletes who reached the target. exact$conf.int selects the confidence interval from the results of binom.test().\n\n\n\nA reference programme reports that 20% of its athletes reach 45 cm.\n\n\n\n\n\n\nImportantQuestion 15\n\n\n\nDo the two intervals agree on whether 20% is a plausible population proportion? Which interval would you trust here?\n\n\n\nAnswer. The approximate interval excludes 20%, but the exact interval from 1.0% to 26.0% includes it. I would report the exact interval because only two athletes reach the target, making the normal approximation unreliable."
+  },
+  {
+    "objectID": "week-1-answers.html#how-much-faster-do-runners-become",
+    "href": "week-1-answers.html#how-much-faster-do-runners-become",
+    "title": "Week 1 · Worked answers",
+    "section": "How much faster do runners become?",
+    "text": "How much faster do runners become?\nA club randomly assigns 100 runners to interval training or usual training for eight weeks. Each runner’s gain (gain_s) is their 5 km time before training minus their time afterwards, in seconds. Assume independent gains. Compare the group means (interval minus usual).\n\n\nShow R code\nrunning &lt;- read.csv(\"data/running.csv\")\nrunning$group &lt;- factor(running$group, levels = c(\"Intervals\", \"Usual\"))\ngains &lt;- running |&gt;\n  group_by(group) |&gt;\n  summarise(runners = n(), mean_gain = mean(gain_s))\ngains\n\n\n# A tibble: 2 × 3\n  group     runners mean_gain\n  &lt;fct&gt;       &lt;int&gt;     &lt;dbl&gt;\n1 Intervals      50      35.9\n2 Usual          50      24.5\n\n\nShow R code\nmean_diff &lt;- gains$mean_gain[1] - gains$mean_gain[2]\n\n\n\n\n\n\n\n\nR code explained. Here factor() puts interval training in row [1] and usual training in row [2].\n\n\n\nPlot the gains in each group.\n\n\nShow R code\nggplot(running, aes(group, gain_s)) +\n  geom_boxplot(fill = \"#C4DFD8\", width = 0.45) +\n  stat_summary(fun = mean, geom = \"point\", shape = 18, size = 4) +\n  labs(x = \"Training programme\", y = \"Time gained (seconds)\") +\n  theme_minimal()\n\n\n\n\n\n\n\n\n\nThe diamonds mark the means. A positive gain means a faster run.\n\n\n\n\n\n\nImportantQuestion 16\n\n\n\nWhich group gained more time on average, and by how much?\n\n\n\nAnswer. Runners gained 35.92 seconds on average with interval training and 24.52 seconds with usual training. The difference is 11.40 seconds in favour of interval training."
+  },
+  {
+    "objectID": "week-1-answers.html#estimate-the-difference-in-means",
+    "href": "week-1-answers.html#estimate-the-difference-in-means",
+    "title": "Week 1 · Worked answers",
+    "section": "Estimate the difference in means",
+    "text": "Estimate the difference in means\nAssume normal gains with a known SD of 20 seconds per group. Check that both groups have size nn. Then SE=202/nSE = 20\\sqrt{2/n} and the 95% interval for the difference is\n(x‾1−x‾2)±1.96SE.\n(\\bar{x}_1-\\bar{x}_2) \\pm 1.96\\,SE.\n\n\n\nShow R code\nn_group &lt;- gains$runners[1]\nse_diff &lt;- 20 * sqrt(2 / n_group)\nmean_ci &lt;- mean_diff + c(-1, 1) * qnorm(0.975) * se_diff\nz_mean &lt;- mean_diff / se_diff\nc(se = se_diff, z = z_mean, p_value = 2 * pnorm(-abs(z_mean)))\n\n\n         se           z     p_value \n4.000000000 2.850000000 0.004371923 \n\n\nShow R code\nmean_ci\n\n\n[1]  3.560144 19.239856\n\n\n\n\n\n\n\n\nImportantQuestion 17\n\n\n\nWhat does the 95% interval tell the club about the extra time gained with interval training? Does the test agree?\n\n\n\nAnswer. We estimate that runners gain 11.40 seconds more on average with interval training. We are 95% confident that the additional mean gain is between 3.56 and 19.24 seconds. The whole interval is above zero, and the two-sided test also gives evidence of a difference (z = 2.85, p = 0.0044)."
+  },
+  {
+    "objectID": "week-1-answers.html#how-many-runners-improve-by-at-least-30-seconds",
+    "href": "week-1-answers.html#how-many-runners-improve-by-at-least-30-seconds",
+    "title": "Week 1 · Worked answers",
+    "section": "How many runners improve by at least 30 seconds?",
+    "text": "How many runners improve by at least 30 seconds?\nThe club considers a gain of at least 30 seconds meaningful for a runner. Find the proportion reaching this target in each group.\n\n\nShow R code\nresponders &lt;- running |&gt;\n  group_by(group) |&gt;\n  summarise(total = n(), reached = sum(gain_s &gt;= 30),\n            proportion = reached / total)\nresponders\n\n\n# A tibble: 2 × 4\n  group     total reached proportion\n  &lt;fct&gt;     &lt;int&gt;   &lt;int&gt;      &lt;dbl&gt;\n1 Intervals    50      30       0.6 \n2 Usual        50      21       0.42\n\n\n\n\n\n\n\n\nR code explained. sum(gain_s &gt;= 30) counts the runners who gained at least 30 seconds. Each TRUE adds one to the total.\n\n\n\nCalculate the difference in response rates (interval minus usual) and its 95% confidence interval. Estimate each group’s variance separately.\n\n\nShow R code\nrates &lt;- responders$proportion\nsizes &lt;- responders$total\ndifference &lt;- rates[1] - rates[2]\nse_ci &lt;- sqrt(sum(rates * (1 - rates) / sizes))\nc(difference = difference, se_ci = se_ci)\n\n\ndifference      se_ci \n0.18000000 0.09834633 \n\n\nShow R code\ndifference + c(-1, 1) * qnorm(0.975) * se_ci\n\n\n[1] -0.01275526  0.37275526\n\n\n\n\n\n\n\n\nImportantQuestion 18\n\n\n\nBy how many percentage points did the response rates differ? What is the 95% confidence interval for that difference?\n\n\n\nAnswer. The response rates were 60% with interval training and 42% with usual training. The estimated difference is 18 percentage points (95% CI −1.28 to 37.28 percentage points).\n\nUnder the null hypothesis, both groups have the same response probability. Pool the groups to estimate it, then calculate the two-sided p-value.\n\n\nShow R code\npooled &lt;- sum(responders$reached) / sum(sizes)\nse_test &lt;- sqrt(pooled * (1 - pooled) * sum(1 / sizes))\nc(pooled = pooled, se_test = se_test)\n\n\n pooled se_test \n0.51000 0.09998 \n\n\nShow R code\n2 * pnorm(-abs(difference / se_test))\n\n\n[1] 0.0718038\n\n\nCheck your interval and p-value using R’s built-in test.\n\n\nShow R code\nprop.test(responders$reached, sizes, correct = FALSE)\n\n\n\n    2-sample test for equality of proportions without continuity correction\n\ndata:  responders$reached out of sizes\nX-squared = 3.2413, df = 1, p-value = 0.0718\nalternative hypothesis: two.sided\n95 percent confidence interval:\n -0.01275526  0.37275526\nsample estimates:\nprop 1 prop 2 \n  0.60   0.42 \n\n\n\n\n\n\n\n\nR code explained. By default, prop.test() applies a continuity correction because counts change in whole steps. correct = FALSE turns it off to match the calculation above.\n\n\n\n\n\n\n\n\n\nImportantQuestion 19\n\n\n\nThe club considers an increase of 10 percentage points in the response rate worthwhile. Does your interval include both zero and 10 percentage points? What would you tell the club?\n\n\n\nAnswer. The difference in response rates is not statistically significant (p = 0.0718). The interval includes both zero and 10 percentage points. We cannot rule out either no difference or a worthwhile increase in the proportion of runners who improve by at least 30 seconds. We do have evidence that runners save more time on average with interval training (Question 17)."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Statistics II",
+    "section": "",
+    "text": "This website accompanies the Statistics II course. It contains the R labs, datasets and worked answers.\nSelect a week in the menu to open the lab. Start with Week 1 for help setting up RStudio and organising your files. Worked solutions are available under Lab answers."
+  },
+  {
+    "objectID": "week-1.html",
+    "href": "week-1.html",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "",
+    "text": "PDF worksheet · jumps.csv · running.csv\nA coach can measure 25 athletes this week. How precisely can we estimate the mean jump height of all athletes in the programme? You will analyse one sample, simulate repeated studies and then compare two training programmes for runners. Both datasets were generated for this lab."
+  },
+  {
+    "objectID": "week-1.html#create-your-own-r-script",
+    "href": "week-1.html#create-your-own-r-script",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "Create your own R script",
+    "text": "Create your own R script\nUse your Statistics I installation of R and RStudio. On a new computer, install R first and then RStudio Desktop.\n\nCreate a folder called week1 with a subfolder called data. Save jumps.csv and running.csv from the top of the lab page in data.\nIn RStudio, choose File &gt; New File &gt; R Script. Save the empty script as week-1.R in week1, alongside the data folder.\nWith the script open, choose Session &gt; Set Working Directory &gt; To Source File Location. Repeat this step when starting a new session.\n\nCopy each block into your script as you work through the lab. Run selected lines with Ctrl+Enter or Cmd+Enter on a Mac. Start by checking that R can find both files.\n\nfile.exists(c(\"data/jumps.csv\", \"data/running.csv\"))\n\nYou should see TRUE twice. If a file is missing, use getwd() to check the working directory and list.files(\"data\") to check the filenames."
+  },
+  {
+    "objectID": "week-1.html#prepare-the-packages-for-week-1",
+    "href": "week-1.html#prepare-the-packages-for-week-1",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "Prepare the packages for Week 1",
+    "text": "Prepare the packages for Week 1\nWe use pak to install packages. If you have not installed it yet, run this line once in the Console.\ninstall.packages(\"pak\", repos = \"https://cloud.r-project.org\")\nWith an internet connection, run this block in your script to prepare ggplot2 for plots and dplyr for data summaries.\n\nlibrary(pak)\npkg_install(c(\"ggplot2\", \"dplyr\"))\n\nIf prompted, review the proposed changes and confirm. Now load both packages.\n\nlibrary(ggplot2)\nlibrary(dplyr)\n\n\n\n\n\n\n\nR code explained. pkg_install() installs packages on your computer. They stay installed. Run the two library() lines again each time you start a new R session.\n\n\n\nUse two-sided tests at the 5% level throughout the lab."
+  },
+  {
+    "objectID": "week-1.html#one-sample-of-athletes",
+    "href": "week-1.html#one-sample-of-athletes",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "One sample of athletes",
+    "text": "One sample of athletes\nThe coach selects 25 athletes at random. Each performs a vertical jump using the same protocol. Assume the observations are independent and jump heights in this population are approximately normally distributed.\nRead the jump heights into R and inspect the data.\n\njumps &lt;- read.csv(\"data/jumps.csv\")\nhead(jumps)\n\nEach row represents one athlete. The column height_cm shows their jump height in centimetres.\nPlot a histogram to see how much the heights vary.\n\nggplot(jumps, aes(x = height_cm)) +\n  geom_histogram(binwidth = 3, boundary = 30,\n                 fill = \"#20716E\", colour = \"white\") +\n  labs(x = \"Vertical jump height (cm)\", y = \"Athletes\") +\n  theme_minimal()\n\nEach bar counts the athletes whose jump heights fall in a 3 cm interval."
+  },
+  {
+    "objectID": "week-1.html#estimate-the-mean-and-its-standard-error",
+    "href": "week-1.html#estimate-the-mean-and-its-standard-error",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "Estimate the mean and its standard error",
+    "text": "Estimate the mean and its standard error\nCalculate the sample mean and sample standard deviation (SD). Divide the SD by the square root of the sample size to estimate the standard error (SE) of the mean.\n\nheight &lt;- jumps$height_cm\nn &lt;- length(height)\nestimate &lt;- mean(height)\ns &lt;- sd(height)\nse &lt;- s / sqrt(n)\nc(n = n, mean_cm = estimate, sd_cm = s, se_cm = se)\n\n\n\n\n\n\n\nR code explained. jumps$height_cm selects the jump heights. The last line displays the sample size, mean, SD and SE together.\n\n\n\n\n\n\n\n\n\nImportantQuestion 1\n\n\n\nThe coach wants to know how much jump heights vary between individual athletes. Would you report the standard deviation or the standard error?"
+  },
+  {
+    "objectID": "week-1.html#a-95-confidence-interval",
+    "href": "week-1.html#a-95-confidence-interval",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "A 95% confidence interval",
+    "text": "A 95% confidence interval\nWe estimate the population SD with the sample SD, ss. The 95% confidence interval for the population mean is\nx‾±t0.975,n−1sn.\n\\bar{x} \\pm t_{0.975,\\,n-1}\\frac{s}{\\sqrt{n}}.\n\nFirst find the critical value and the margin of error. The middle 95% leaves 2.5% in each tail.\n\ncritical &lt;- qt(0.975, df = n - 1)\nmargin &lt;- critical * se\nc(critical = critical, margin_cm = margin)\n\n\n\n\n\n\n\nR code explained. qt(0.975, df = n - 1) finds the value with 97.5% of the t-distribution to its left. Here we have 24 degrees of freedom.\n\n\n\nNow calculate the lower and upper limits of the interval.\n\nestimate + c(-1, 1) * margin\n\n\n\n\n\n\n\nR code explained. With c(-1, 1), R subtracts the margin from the estimate for the lower limit and adds it for the upper limit.\n\n\n\n\n\n\n\n\n\nImportantQuestion 2\n\n\n\nThe coach concludes that 95% of the athletes in the programme have a jump height between 34.22 and 38.74 cm. Do you agree?"
+  },
+  {
+    "objectID": "week-1.html#is-35-cm-a-plausible-population-mean",
+    "href": "week-1.html#is-35-cm-a-plausible-population-mean",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "Is 35 cm a plausible population mean?",
+    "text": "Is 35 cm a plausible population mean?\nThe coach uses 35 cm as a benchmark. Test H0:μ=35H_0:\\mu=35 against H1:μ≠35H_1:\\mu\\ne35.\n\n\n\n\n\n\nImportantQuestion 3\n\n\n\nBefore running the test, use your 95% confidence interval to predict whether you will reject H0H_0 at the 5% level.\nRun the code below. Does the p-value confirm your prediction?\n\n\n\njump_test &lt;- t.test(height, mu = 35)\njump_test\n\n\n\n\n\n\n\nNoteWhat does 95% confidence mean?\n\n\n\nWe cannot tell whether this particular interval contains the true mean because the population mean is unknown. In a simulation we choose its value, repeat the study and check how often the intervals contain it."
+  },
+  {
+    "objectID": "week-1.html#compare-25-and-100-athletes",
+    "href": "week-1.html#compare-25-and-100-athletes",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "Compare 25 and 100 athletes",
+    "text": "Compare 25 and 100 athletes\nSimulate 1,000 studies of 100 athletes. Select the first 40 studies of each size for comparison.\n\nstudies100 &lt;- simulate_studies(100)\nstudies &lt;- bind_rows(studies25, studies100)\nfirst40 &lt;- filter(studies, sample_id &lt;= 40)\n\n\n\n\n\n\n\nR code explained. bind_rows() combines the two sets of studies. The study numbers start at 1 in each set, so filter(studies, sample_id &lt;= 40) keeps 40 studies of each size.\n\n\n\nPlot the 95% confidence intervals for both sample sizes on the same horizontal scale.\n\nggplot(first40, aes(x = estimate, y = sample_id, colour = covers)) +\n  geom_vline(xintercept = true_mean, linetype = \"dashed\") +\n  geom_segment(aes(x = lower, xend = upper, yend = sample_id),\n               linewidth = 0.8) +\n  geom_point(size = 2) +\n  facet_wrap(~ size, labeller = label_both) +\n  scale_y_reverse(breaks = c(1, 10, 20, 30, 40)) +\n  scale_colour_manual(values = c(\"FALSE\" = \"#C5540B\",\n                                 \"TRUE\" = \"#20716E\")) +\n  labs(x = \"Mean jump height (cm)\", y = \"Sample\",\n       colour = \"Contains 35 cm?\") +\n  theme_minimal() +\n  theme(legend.position = \"bottom\")\n\nEach dot represents a sample mean and each horizontal line its 95% confidence interval. The dashed line marks the population mean of 35 cm.\n\n\n\n\n\n\nR code explained. facet_wrap(~ size) creates a separate panel for each sample size.\n\n\n\nFind the studies in either panel whose intervals miss 35 cm.\n\nfilter(first40, !covers)\n\n\n\n\n\n\n\nR code explained. The ! operator means not. Here, filter(first40, !covers) keeps only the studies where covers is FALSE.\n\n\n\n\n\n\n\n\n\nImportantQuestion 5\n\n\n\nLook at the panel for 25 athletes. How many of the 40 intervals contain 35 cm? Would you expect exactly 38 in every set of 40?\n\n\n\n\n\n\n\n\nImportantQuestion 6\n\n\n\nHow do the spread of the dots and the widths of the intervals change when the sample size increases from 25 to 100?"
+  },
+  {
+    "objectID": "week-1.html#measure-coverage",
+    "href": "week-1.html#measure-coverage",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "Measure coverage",
+    "text": "Measure coverage\nThe proportion of intervals containing the population mean is the observed coverage. Calculate this proportion and the average margin of error using all 1,000 studies at each sample size.\n\nstudies |&gt;\n  group_by(size) |&gt;\n  summarise(mean_margin = mean(margin),\n            coverage = mean(covers))\n\n\n\n\n\n\n\nR code explained. When calculating a mean, R counts TRUE as 1 and FALSE as 0. So mean(covers) gives the proportion of intervals that contain 35 cm.\n\n\n\n\n\n\n\n\n\nImportantQuestion 7\n\n\n\nDoes increasing the sample size give us greater precision, higher coverage or both?"
+  },
+  {
+    "objectID": "week-1.html#which-studies-reject-the-null-hypothesis",
+    "href": "week-1.html#which-studies-reject-the-null-hypothesis",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "Which studies reject the null hypothesis?",
+    "text": "Which studies reject the null hypothesis?\nFor each simulated sample of 25 athletes, test H0:μ=35H_0:\\mu=35 against H1:μ≠35H_1:\\mu\\ne35. Divide the difference from 35 by the estimated SE to get the t-statistic.\n\ntests &lt;- studies25 |&gt;\n  mutate(t_value = (estimate - 35) / se,\n         p_value = 2 * pt(-abs(t_value), df = 24),\n         reject = p_value &lt; 0.05)\n\n\n\n\n\n\n\nR code explained. pt() gives the area to the left of -abs(t_value) under the t-distribution with 24 degrees of freedom. Doubling this area includes both tails. reject is TRUE when the p-value is below 0.05.\n\n\n\nWe will make a two-by-two table comparing whether the interval contains 35 cm with whether the test rejects H0H_0.\n\n\n\n\n\n\nImportantQuestion 8\n\n\n\nBefore running the code, predict which two cells of the table will be empty. Does the table confirm your prediction?\n\n\n\ntable(covers = tests$covers, reject = tests$reject)\nmean(tests$reject)\n\nThe rows show whether the interval contains 35 cm (covers). The columns show whether the test rejects H0H_0 (reject). The value below the table is the proportion of studies that reject H0H_0.\n\n\n\n\n\n\nImportantQuestion 9\n\n\n\nHow many studies reject H0H_0? What type of error is that?"
+  },
+  {
+    "objectID": "week-1.html#estimate-the-proportion-reaching-40-cm",
+    "href": "week-1.html#estimate-the-proportion-reaching-40-cm",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "Estimate the proportion reaching 40 cm",
+    "text": "Estimate the proportion reaching 40 cm\nReturn to the original 25 athletes. Estimate the proportion who jumped at least 40 cm.\n\nreached40 &lt;- as.integer(height &gt;= 40)\ntable(reached40)\np &lt;- mean(reached40)\n\n\n\n\n\n\n\nR code explained. as.integer() codes success as 1 and failure as 0. Their mean is the sample proportion pp.\n\n\n\nCheck both counts are at least five. The approximate 95% interval for the proportion π\\pi is\np±1.96p(1−p)n.\np \\pm 1.96\\sqrt{\\frac{p(1-p)}{n}}.\n\nSubstitute your values into the formula, then check the limits in R.\n\nse_est &lt;- sqrt(p * (1 - p) / n)\nci &lt;- p + c(-1, 1) * qnorm(0.975) * se_est\nc(proportion = p, se = se_est)\nci\n\n\n\n\n\n\n\nR code explained. qnorm(0.975) gives the standard normal critical value of 1.96.\n\n\n\n\n\n\n\n\n\nImportantQuestion 10\n\n\n\nWhat does this 95% interval tell the coach about the proportion reaching 40 cm?"
+  },
+  {
+    "objectID": "week-1.html#test-the-programmes-benchmark",
+    "href": "week-1.html#test-the-programmes-benchmark",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "Test the programme’s benchmark",
+    "text": "Test the programme’s benchmark\nTest the 40% benchmark using H0:π=0.40H_0:\\pi=0.40 against H1:π≠0.40H_1:\\pi\\ne0.40.\n\n\n\n\n\n\nImportantQuestion 11\n\n\n\nBefore running the test, would you use 28% or 40% to calculate the SE under H0H_0?\n\n\nCheck the expected counts under H0H_0 and calculate the two-sided p-value.\n\np0 &lt;- 0.40\nn * c(p0, 1 - p0)\nse_null &lt;- sqrt(p0 * (1 - p0) / n)\nz &lt;- (p - p0) / se_null\nc(se_est = se_est, se_null = se_null,\n  z = z, p_value = 2 * pnorm(-abs(z)))\n\n\n\n\n\n\n\nR code explained. pnorm(-abs(z)) gives one tail area. Doubling it gives the two-sided p-value.\n\n\n\n\n\n\n\n\n\nImportantQuestion 12\n\n\n\nWhat do you conclude about the 40% benchmark? Does this agree with your confidence interval?"
+  },
+  {
+    "objectID": "week-1.html#what-if-the-benchmark-were-46",
+    "href": "week-1.html#what-if-the-benchmark-were-46",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "What if the benchmark were 46%?",
+    "text": "What if the benchmark were 46%?\nKeep the jump target at 40 cm. Adapt the test from Question 12 by changing p0 to 0.46. Run the test again and compare the result with your original 95% confidence interval from Question 10.\n\n\n\n\n\n\nImportantQuestion 13\n\n\n\nDo the interval and the test still agree about the benchmark? Compare the standard errors used by the two methods."
+  },
+  {
+    "objectID": "week-1.html#a-more-demanding-target",
+    "href": "week-1.html#a-more-demanding-target",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "A more demanding target",
+    "text": "A more demanding target\nThe coach now raises the jump target to 45 cm. Adapt the code from Question 10 to count how many of the same 25 athletes reach this target, estimate the proportion and calculate its approximate 95% confidence interval.\n\n\n\n\n\n\nImportantQuestion 14\n\n\n\nWhat is wrong with the lower limit? Looking back at the counts, what makes the normal approximation unreliable here?\n\n\n\n\n\n\n\n\nNoteThe Clopper–Pearson interval\n\n\n\nWith independent athletes who have the same chance of reaching the target, the count follows a binomial distribution. The Clopper–Pearson interval uses that distribution directly. Its limits stay between 0 and 1, and its coverage is at least 95% under this model.\n\n\nCalculate the exact 95% confidence interval for the proportion reaching 45 cm.\n\nk &lt;- sum(height &gt;= 45)\nexact &lt;- binom.test(k, n)\nexact$conf.int\n\n\n\n\n\n\n\nR code explained. sum(height &gt;= 45) counts the athletes who reached the target. exact$conf.int selects the confidence interval from the results of binom.test().\n\n\n\nA reference programme reports that 20% of its athletes reach 45 cm.\n\n\n\n\n\n\nImportantQuestion 15\n\n\n\nDo the two intervals agree on whether 20% is a plausible population proportion? Which interval would you trust here?"
+  },
+  {
+    "objectID": "week-1.html#how-much-faster-do-runners-become",
+    "href": "week-1.html#how-much-faster-do-runners-become",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "How much faster do runners become?",
+    "text": "How much faster do runners become?\nA club randomly assigns 100 runners to interval training or usual training for eight weeks. Each runner’s gain (gain_s) is their 5 km time before training minus their time afterwards, in seconds. Assume independent gains. Compare the group means (interval minus usual).\n\nrunning &lt;- read.csv(\"data/running.csv\")\nrunning$group &lt;- factor(running$group, levels = c(\"Intervals\", \"Usual\"))\ngains &lt;- running |&gt;\n  group_by(group) |&gt;\n  summarise(runners = n(), mean_gain = mean(gain_s))\ngains\nmean_diff &lt;- gains$mean_gain[1] - gains$mean_gain[2]\n\n\n\n\n\n\n\nR code explained. Here factor() puts interval training in row [1] and usual training in row [2].\n\n\n\nPlot the gains in each group.\n\nggplot(running, aes(group, gain_s)) +\n  geom_boxplot(fill = \"#C4DFD8\", width = 0.45) +\n  stat_summary(fun = mean, geom = \"point\", shape = 18, size = 4) +\n  labs(x = \"Training programme\", y = \"Time gained (seconds)\") +\n  theme_minimal()\n\nThe diamonds mark the means. A positive gain means a faster run.\n\n\n\n\n\n\nImportantQuestion 16\n\n\n\nWhich group gained more time on average, and by how much?"
+  },
+  {
+    "objectID": "week-1.html#estimate-the-difference-in-means",
+    "href": "week-1.html#estimate-the-difference-in-means",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "Estimate the difference in means",
+    "text": "Estimate the difference in means\nAssume normal gains with a known SD of 20 seconds per group. Check that both groups have size nn. Then SE=202/nSE = 20\\sqrt{2/n} and the 95% interval for the difference is\n(x‾1−x‾2)±1.96SE.\n(\\bar{x}_1-\\bar{x}_2) \\pm 1.96\\,SE.\n\n\nn_group &lt;- gains$runners[1]\nse_diff &lt;- 20 * sqrt(2 / n_group)\nmean_ci &lt;- mean_diff + c(-1, 1) * qnorm(0.975) * se_diff\nz_mean &lt;- mean_diff / se_diff\nc(se = se_diff, z = z_mean, p_value = 2 * pnorm(-abs(z_mean)))\nmean_ci\n\n\n\n\n\n\n\nImportantQuestion 17\n\n\n\nWhat does the 95% interval tell the club about the extra time gained with interval training? Does the test agree?"
+  },
+  {
+    "objectID": "week-1.html#how-many-runners-improve-by-at-least-30-seconds",
+    "href": "week-1.html#how-many-runners-improve-by-at-least-30-seconds",
+    "title": "Week 1 · Statistical inference in R",
+    "section": "How many runners improve by at least 30 seconds?",
+    "text": "How many runners improve by at least 30 seconds?\nThe club considers a gain of at least 30 seconds meaningful for a runner. Find the proportion reaching this target in each group.\n\nresponders &lt;- running |&gt;\n  group_by(group) |&gt;\n  summarise(total = n(), reached = sum(gain_s &gt;= 30),\n            proportion = reached / total)\nresponders\n\n\n\n\n\n\n\nR code explained. sum(gain_s &gt;= 30) counts the runners who gained at least 30 seconds. Each TRUE adds one to the total.\n\n\n\nCalculate the difference in response rates (interval minus usual) and its 95% confidence interval. Estimate each group’s variance separately.\n\nrates &lt;- responders$proportion\nsizes &lt;- responders$total\ndifference &lt;- rates[1] - rates[2]\nse_ci &lt;- sqrt(sum(rates * (1 - rates) / sizes))\nc(difference = difference, se_ci = se_ci)\ndifference + c(-1, 1) * qnorm(0.975) * se_ci\n\n\n\n\n\n\n\nImportantQuestion 18\n\n\n\nBy how many percentage points did the response rates differ? What is the 95% confidence interval for that difference?\n\n\nUnder the null hypothesis, both groups have the same response probability. Pool the groups to estimate it, then calculate the two-sided p-value.\n\npooled &lt;- sum(responders$reached) / sum(sizes)\nse_test &lt;- sqrt(pooled * (1 - pooled) * sum(1 / sizes))\nc(pooled = pooled, se_test = se_test)\n2 * pnorm(-abs(difference / se_test))\n\nCheck your interval and p-value using R’s built-in test.\n\nprop.test(responders$reached, sizes, correct = FALSE)\n\n\n\n\n\n\n\nR code explained. By default, prop.test() applies a continuity correction because counts change in whole steps. correct = FALSE turns it off to match the calculation above.\n\n\n\n\n\n\n\n\n\nImportantQuestion 19\n\n\n\nThe club considers an increase of 10 percentage points in the response rate worthwhile. Does your interval include both zero and 10 percentage points? What would you tell the club?"
+  }
+]

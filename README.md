@@ -8,15 +8,19 @@ Install Quarto, R (4.1 or later), the R packages ggplot2, dplyr, knitr and rmark
 
 ```sh
 quarto render
-quarto preview
+Rscript tools/check.R
 ```
 
-Open `_site/index.html` to view the rendered site locally. The source and built site use relative links. Publish the contents of `_site/` when ready. The generated site stays out of version control.
+Open [the rendered homepage](docs/index.html) locally or run `quarto preview` to preview edits. The checks verify the published files and CSV downloads, run the lab code and check the numerical results.
+
+## Publish with GitHub Pages
+
+In [Settings → Pages](https://github.com/Postmus/IRHD-Statistics-II/settings/pages), select **Deploy from a branch**, choose **main** and **/docs**, then save. This is a one-time setting for the [Statistics II website](https://postmus.github.io/IRHD-Statistics-II/).
+
+After editing, run the full render and checks above. Commit the source changes and the complete `docs/` directory together, then push to `main`. GitHub Pages serves the rendered site directly. Quarto copies `.nojekyll` into `docs/` to disable Jekyll processing. Make edits in the source files because the next render replaces the generated files.
 
 ## Edit Week 1
 
 Edit `_week-1.qmd` for all teaching content. Both page wrappers include this file. Keep numbered questions in their own important callouts and answers in blocks conditional on `solutions`. Students create their own R script and copy code from the worksheet. The setup section shows how to use pak. The answer sheet runs the analysis blocks and includes results and figures. The package installation commands are for students to run locally and are skipped in builds and tests.
-
-Rebuild all formats after an edit. Run `Rscript tools/check.R` after rendering to verify the CSV downloads and run the worksheet blocks in order.
 
 The jump data contain one height in centimetres per athlete. The trial data contain one change score per runner, calculated as baseline time minus follow-up time in seconds. The 35 cm mean and 6 cm SD are parameters for the repeated-sampling exercise. The observed study is analysed separately.

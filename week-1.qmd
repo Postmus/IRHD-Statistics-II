@@ -3,6 +3,7 @@ title: "Week 1 · Statistical inference in R"
 subtitle: "Vertical jump height and running performance"
 format:
   html:
+    html-math-method: mathml
     toc: true
   pdf:
     papersize: a4
@@ -16,10 +17,21 @@ format:
       text: |
         \usepackage{fancyhdr}
         \definecolor{course}{HTML}{173F48}
-        \definecolor{quarto-callout-important-color}{HTML}{C66C1A}
-        \definecolor{quarto-callout-important-color-frame}{HTML}{C66C1A}
-        \definecolor{quarto-callout-note-color}{HTML}{20716E}
-        \definecolor{quarto-callout-note-color-frame}{HTML}{20716E}
+        \AtBeginDocument{%
+          \setlength{\parskip}{3.5pt plus 1pt}%
+          % The untitled boxes are the inline R code explanations.
+          \tcbset{before skip=5pt, after skip=5pt, underlay={%
+            \ifx\tcbtitletext\empty
+              \fill[tcbcolframe!7!white] (interior.south west) rectangle (interior.north east);
+            \fi
+          }}%
+          \definecolor{quarto-callout-important-color}{HTML}{C66C1A}%
+          \definecolor{quarto-callout-important-color-frame}{HTML}{C66C1A}%
+          \definecolor{quarto-callout-note-color}{HTML}{20716E}%
+          \definecolor{quarto-callout-note-color-frame}{HTML}{20716E}%
+          \definecolor{quarto-callout-tip-color}{HTML}{3374A6}%
+          \definecolor{quarto-callout-tip-color-frame}{HTML}{3374A6}%
+        }
         \makeatletter
         \renewcommand{\maketitle}{\noindent{\color{course}\sffamily\bfseries\LARGE\@title\par}\vspace{3mm}}
         \makeatother

@@ -4,6 +4,7 @@ subtitle: "Statistical inference in R"
 solutions: true
 format:
   html:
+    html-math-method: mathml
     code-fold: true
     code-summary: "Show R code"
 execute:
